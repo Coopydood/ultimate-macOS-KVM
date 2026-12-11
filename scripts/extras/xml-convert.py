@@ -15,6 +15,7 @@ Signature: 4CD28348A3DD016F
 
 
 import os
+import shlex
 import time
 import subprocess
 import re 
@@ -125,11 +126,12 @@ def importXML():
     apFilePath = apFileSelect
     apFilePathNoExt = apFilePath.replace(".xml","")
     if os.path.exists(apFileSelect):
+        defineCommand = "sudo virsh define "+shlex.quote(apFilePathNoExt+".xml")
         apFile = open(apFileSelect)
         print("\n\n   "+color.BOLD+color.BLUE+"IMPORT XML FILE"+color.END,"")
         print("   For use with virsh / virt-manager\n")
         print("   You can now import your XML domain file into\n   virt-manager for GUI-based usage.")
-        print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"WARNING"+color.END+"\n   This stage requires superuser permissions.\n   You can also run the following command manually if you wish:\n\n    "+color.BOLD+"$ sudo virsh define "+apFilePathNoExt+".xml\n"+color.END)
+        print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"WARNING"+color.END+"\n   This stage requires superuser permissions.\n   You can also run the following command manually if you wish:\n\n    "+color.BOLD+"$ "+defineCommand+"\n"+color.END)
         print(color.BOLD+"      1. Import "+apFilePathNoExt+".xml"+color.YELLOW,"⚠"+color.END)
         print(color.END+"         Use virsh to define the domain\n")
         print(color.END+"      2. Select another file...")
@@ -140,7 +142,7 @@ def importXML():
         if detectChoice1 == "1":
             clear()
             print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"SUPERUSER PRIVILEGES"+color.END+"\n   To define the domain, virsh needs superuser to continue.\n\n   Press CTRL+C to cancel.\n"+color.END)
-            os.system("sudo virsh define "+apFilePathNoExt+".xml")
+            os.system(defineCommand)
             time.sleep(4)
             clear()
             print("\n\n   "+color.BOLD+color.GREEN+"SUCCESS"+color.END,"")
@@ -347,7 +349,7 @@ def convertBrains():
         apFilePathNoExt = r"{}".format(apFilePathNoExt)
         if ".." in sourceDir:
             sourceDir = sourceDir.replace("..",".") # fix sourcing paths
-        os.system("cp "+sourceDir+"/resources/baseDomain"+" "+apFilePathNoExt+".xml")
+        subprocess.run(["cp", sourceDir+"/resources/baseDomain", apFilePathNoExt+".xml"])
         with open(""+apFilePathNoExt+".xml","r") as file1:
             apFileM = file1.read()
             apFileM = apFileM.replace("baseDomain",str(apFilePathNoExt+".xml"))
@@ -505,11 +507,12 @@ def convertBrains():
             print("   The config file was converted successfully into\n   "+color.BOLD+""+apFilePathNoExt+".xml"+color.END+"\n\n\n\n\n   Please wait...\n\n") 
         time.sleep(3)
         if args.noimport != True:
+            defineCommand = "sudo virsh define "+shlex.quote(apFilePathNoExt+".xml")
             clear()
             print("\n\n   "+color.BOLD+color.BLUE+"IMPORT XML FILE"+color.END,"")
             print("   For use with virsh / virt-manager\n")
             print("   You can now import your XML domain file into\n   virt-manager for GUI-based usage.")
-            print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"WARNING"+color.END+"\n   This stage requires superuser permissions.\n   You can also run the following command manually if you wish:\n\n    "+color.BOLD+"$ sudo virsh define "+apFilePathNoExt+".xml\n"+color.END)
+            print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"WARNING"+color.END+"\n   This stage requires superuser permissions.\n   You can also run the following command manually if you wish:\n\n    "+color.BOLD+"$ "+defineCommand+"\n"+color.END)
             print(color.BOLD+"      1. Import "+apFilePathNoExt+".xml"+color.YELLOW,"⚠"+color.END)
             print(color.END+"         Use virsh to define the domain\n")
             print(color.END+"      2. Select another file...")
@@ -520,7 +523,7 @@ def convertBrains():
             if detectChoice1 == "1":
                 clear()
                 print(color.YELLOW+color.BOLD+"\n   ⚠ "+color.END+color.BOLD+"SUPERUSER PRIVILEGES"+color.END+"\n   To define the domain, virsh needs superuser to continue.\n"+color.END)
-                os.system("sudo virsh define "+apFilePathNoExt+".xml")
+                os.system(defineCommand)
                 time.sleep(4)
                 os.system("cp resources/ovmf/OVMF_VARS.fd ovmf/OVMF_VARS.fd")
                 clear()
