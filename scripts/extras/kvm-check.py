@@ -25,6 +25,9 @@ import argparse
 from datetime import datetime
 import timeit
 
+sys.path.append('./resources/python')
+from libvirt_daemon import libvirt_daemon_status
+
 class color:
    PURPLE = '\033[95m'
    CYAN = '\033[96m'
@@ -109,12 +112,11 @@ print("Checking your system... (2/9)")
 
 
 # vfcLibvirtd
-output_stream = os.popen("systemctl status libvirtd")
-checkStream = output_stream.read()
-if "active (running)" in checkStream:
+libvirtStatus = libvirt_daemon_status()
+if libvirtStatus == "active":
     vfcLibvirtd = 1
     vfcScore = vfcScore + 1
-elif "enabled" in checkStream:
+elif libvirtStatus == "enabled":
     vfcLibvirtd = 2
     vfcScore = vfcScore + 2
 else:
@@ -281,11 +283,11 @@ else:
 
 
 if vfcLibvirtd == 1:
-    print("   "+color.GREEN+"   ✔ "+color.END+" Libvirt daemon is enabled and running")
+    print("   "+color.GREEN+"   ✔ "+color.END+" Libvirt daemon is running or socket-activated")
 elif vfcLibvirtd == 2:
     print("   "+color.GREEN+"   ✔ "+color.END+" Libvirt daemon is enabled")
 elif vfcLibvirtd == 0:
-    print("   "+color.YELLOW+"   ⚠ "+color.END+" Unable to determine status of libvirtd")
+    print("   "+color.YELLOW+"   ⚠ "+color.END+" Unable to determine status of the libvirt daemon")
 else:
     print("   "+color.RED+"   ✘ "+color.END+" Libvirt daemon is disabled or not working")
 
