@@ -16,6 +16,7 @@ Signature: 4CD28348A3DD016F
 
 
 import os
+import shlex
 import time
 import subprocess
 import re 
@@ -229,9 +230,11 @@ def startup():
    else:
       if localNotices != True:
          cpydLog("info",("Downloading notice list"))
-         if os.path.exists(repoDir+"/resources/.notices"): os.system("rm "+repoDir+"/resources/.notices")
+         if os.path.exists(repoDir+"/resources/.notices"): subprocess.run(["rm", repoDir+"/resources/.notices"])
          try:
-            os.system("wget --output-document="+repoDir+"/resources/.notices -q --no-cache --no-cookies --no-dns-cache --no-check-certificate https://gist.github.com/Coopydood/b0887a6e21614c7c490ab3969662407f/raw/notices.json")
+            subprocess.run(["wget", "--output-document="+repoDir+"/resources/.notices",
+                            "-q", "--no-cache", "--no-cookies", "--no-dns-cache", "--no-check-certificate",
+                            "https://gist.github.com/Coopydood/b0887a6e21614c7c490ab3969662407f/raw/notices.json"])
             cpydLog("ok",("Notice list downloaded"))
          except Exception:
             skipNotices = True
@@ -3046,7 +3049,7 @@ def autopilot():
          errorMessage = "Couldn't prepare files. You may have insufficient\n           permissions or damaged files."
          refreshStatusGUI()
          cpydLog("info",("Setting up environment"))
-         os.system("cp "+repoDir+"/resources/baseConfig "+repoDir+"/resources/config.sh")
+         subprocess.run(["cp", repoDir+"/resources/baseConfig", repoDir+"/resources/config.sh"])
          progressUpdate(12)
          cpydLog("ok",("Copied baseConfig into live working file"))
          time.sleep(1)
@@ -3067,7 +3070,7 @@ def autopilot():
          if USR_TARGET_OS <= 1015 and USR_TARGET_OS >= 1013 and USR_TARGET_OS > 99:
             cpydLog("ok",("Selected OLD OpenCore image"))
             cpydLog("info",("Copying OpenCore image in place"))
-            os.system("cp "+repoDir+"/resources/oc_store/compat_old/OpenCore.qcow2 boot/OpenCore.qcow2")
+            subprocess.run(["cp", repoDir+"/resources/oc_store/compat_old/OpenCore.qcow2", "boot/OpenCore.qcow2"])
             progressUpdate(32)
             #os.system("cp resources/oc_store/compat_old/config.plist boot/config.plist")
             #os.system("cp -R resources/oc_store/compat_old/EFI boot/EFI")
@@ -3075,13 +3078,13 @@ def autopilot():
          elif USR_TARGET_OS <= 1012 and USR_TARGET_OS >= 108 and USR_TARGET_OS >= 100:
             cpydLog("ok",("Selected NEW LEGACY OpenCore image"))
             cpydLog("info",("Copying OpenCore image in place"))
-            os.system("cp "+repoDir+"/resources/oc_store/legacy_new/OpenCore.qcow2 boot/OpenCore.qcow2")
+            subprocess.run(["cp", repoDir+"/resources/oc_store/legacy_new/OpenCore.qcow2", "boot/OpenCore.qcow2"])
             progressUpdate(32)
             cpydLog("ok",("OpenCore image copied"))
          elif USR_TARGET_OS <= 1012 and USR_TARGET_OS <= 107 and USR_TARGET_OS >= 100:
             cpydLog("ok",("Selected OLD LEGACY OpenCore image"))
             cpydLog("info",("Copying OpenCore image in place"))
-            os.system("cp "+repoDir+"/resources/oc_store/legacy_new/OpenCore.qcow2 boot/OpenCore.qcow2")
+            subprocess.run(["cp", repoDir+"/resources/oc_store/legacy_new/OpenCore.qcow2", "boot/OpenCore.qcow2"])
             progressUpdate(32)
             cpydLog("ok",("OpenCore image copied"))
          #elif USR_TARGET_OS >= 1400:
@@ -3092,24 +3095,24 @@ def autopilot():
          else:
             cpydLog("ok",("Selected NEW OpenCore image"))
             cpydLog("info",("Copying OpenCore image in place"))
-            os.system("cp "+repoDir+"/resources/oc_store/compat_new/OpenCore.qcow2 boot/OpenCore.qcow2")
+            subprocess.run(["cp", repoDir+"/resources/oc_store/compat_new/OpenCore.qcow2", "boot/OpenCore.qcow2"])
             progressUpdate(32)
             #os.system("cp resources/oc_store/compat_new/config.plist boot/config.plist")
             #os.system("cp -R resources/oc_store/compat_new/EFI boot/EFI")
             cpydLog("ok",("OpenCore image copied"))
          
          cpydLog("info",("Copying OVMF code into place"))
-         os.system("cp "+repoDir+"/resources/ovmf/OVMF_CODE.fd ovmf/OVMF_CODE.fd")
-         os.system("cp "+repoDir+"/resources/ovmf/OVMF_VARS.fd ovmf/OVMF_VARS.fd")
+         subprocess.run(["cp", repoDir+"/resources/ovmf/OVMF_CODE.fd", "ovmf/OVMF_CODE.fd"])
+         subprocess.run(["cp", repoDir+"/resources/ovmf/OVMF_VARS.fd", "ovmf/OVMF_VARS.fd"])
          progressUpdate(40)
          cpydLog("info",("Copying OVMF vars for resolution "+str(USR_SCREEN_RES)))
-         os.system("cp "+repoDir+"/resources/ovmf/OVMF_VARS_"+USR_SCREEN_RES+".fd ovmf/OVMF_VARS.fd")
+         subprocess.run(["cp", repoDir+"/resources/ovmf/OVMF_VARS_"+USR_SCREEN_RES+".fd", "ovmf/OVMF_VARS.fd"])
          progressUpdate(46)
          cpydLog("ok",("OVMF files copied"))
 
          # NOW COPY A DUPLICATE TO LOCAL STORE FOR RESTORATION WITH SETTINGS PRESERVATION
          cpydLog("info",("Creating local OVMF variable store"))
-         os.system("cp "+repoDir+"/resources/ovmf/OVMF_VARS_"+USR_SCREEN_RES+".fd ovmf/user_store/OVMF_VARS.fd")
+         subprocess.run(["cp", repoDir+"/resources/ovmf/OVMF_VARS_"+USR_SCREEN_RES+".fd", "ovmf/user_store/OVMF_VARS.fd"])
          progressUpdate(62)
          
          cpydLog("info",("Performing integrity check"))
@@ -3295,10 +3298,10 @@ def autopilot():
             
                if stageSelect == "1":
                   cpydLog("info",str("Renaming existing config file"))
-                  os.system("mv ./"+USR_CFG+" ./"+str(datetime.today().strftime('%d-%m-%Y_%H-%M-%S'))+"_"+USR_CFG)
+                  subprocess.run(["mv", "./"+USR_CFG, "./"+str(datetime.today().strftime('%d-%m-%Y_%H-%M-%S'))+"_"+USR_CFG])
                   
                   if os.path.exists("./"+USR_CFG_XML):
-                     os.system("mv ./"+USR_CFG_XML+" ./"+str(datetime.today().strftime('%d-%m-%Y_%H-%M-%S'))+"_"+USR_CFG_XML)
+                     subprocess.run(["mv", "./"+USR_CFG_XML, "./"+str(datetime.today().strftime('%d-%m-%Y_%H-%M-%S'))+"_"+USR_CFG_XML])
                   
                   apcGenConfig()
 
@@ -3366,7 +3369,7 @@ def autopilot():
          progressUpdate(64)
          if USR_TARGET_OS_ID == "sonoma": # APPLY 14.4 FIX
             configData = configData.replace("-device usb-ehci,id=ehci","#-device usb-ehci,id=ehci")
-            os.system("cp "+repoDir+"/resources/ovmf/OVMF_VARS_SonomaPatch.fd ovmf/OVMF_VARS.fd")
+            subprocess.run(["cp", repoDir+"/resources/ovmf/OVMF_VARS_SonomaPatch.fd", "ovmf/OVMF_VARS.fd"])
 
          if USR_HDD_TYPE == "HDD":
             cpydLog("ok",("Disk type is HDD, leaving rotation rate as default"))
@@ -3475,22 +3478,23 @@ def autopilot():
          #print(repoDir+"/scripts/dlosx-arg.py -s "+USR_TARGET_OS_ID+" --disable-percentage")
          if len(USR_TARGET_OS_ID) > 1 and customDownload == False:
             cpydLog("ok",("OS ID is valid, sending to dlosx script"))
+            downloadCommand = shlex.quote(repoDir+"/scripts/dlosx-arg.py")+" -s "+shlex.quote(USR_TARGET_OS_ID)
             if enableProgress == True:
                if enablePercentage == True: #    NOW USING NRS
-                  os.system(repoDir+"/scripts/dlosx-arg.py -s "+USR_TARGET_OS_ID+" --nrs")
+                  os.system(downloadCommand+" --nrs")
                else:
-                  os.system(repoDir+"/scripts/dlosx-arg.py -s "+USR_TARGET_OS_ID+" --disable-percentage --nrs")
+                  os.system(downloadCommand+" --disable-percentage --nrs")
             else:
-               os.system(repoDir+"/scripts/dlosx-arg.py -s "+USR_TARGET_OS_ID+" --disable-progress --nrs")
+               os.system(downloadCommand+" --disable-progress --nrs")
 
          else:
             cpydLog("warn",("OS ID is NOT valid, running dlosx without passthrough"))
-            os.system(repoDir+"/scripts/dlosx.py --nrs")
+            os.system(shlex.quote(repoDir+"/scripts/dlosx.py")+" --nrs")
          #subprocess.Popen(cmd).wait()
          #print(os.path.getsize("./BaseSystem.img"))
 
          os.chdir(nrsDir)
-         os.system("mv "+repoDir+"/resources/BaseSystem.img ./BaseSystem.img") # Use new resource location
+         subprocess.run(["mv", repoDir+"/resources/BaseSystem.img", "./BaseSystem.img"]) # Use new resource location
 
          if os.path.exists("./BaseSystem.img"):
             cpydLog("info",("Checking BaseSystem with a size of "+str(os.path.getsize("./BaseSystem.img"))))
@@ -3525,7 +3529,8 @@ def autopilot():
          progressUpdate(12)
          time.sleep(2)
          cpydLog("info",("Copying "+str(USR_BOOT_FILE)+" to repository directory"))
-         os.system("cp "+USR_BOOT_FILE+" ./ > /dev/null 2>&1")
+         subprocess.run(["cp", "--", USR_BOOT_FILE, "./"],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
          progressUpdate(88)
          cpydLog("info",("Setting up file name"))
          os.system("mv ./*.dmg BaseSystem.dmg > /dev/null 2>&1")
@@ -3540,7 +3545,7 @@ def autopilot():
             PROC_LOCALCOPY_CVTN = 1
             refreshStatusGUI()
             time.sleep(1)
-            os.system(repoDir+"/resources/dmg2img ./BaseSystem.dmg > /dev/null 2>&1")
+            os.system(shlex.quote(repoDir+"/resources/dmg2img")+" ./BaseSystem.dmg > /dev/null 2>&1")
             cpydLog("info",("Finished converting, removing source DMG"))
             os.system("rm ./BaseSystem.dmg")
             time.sleep(1)
@@ -3728,7 +3733,7 @@ def autopilot():
             throwError()
          progressUpdate(77)
          cpydLog("info",("Moving working file into place"))
-         os.system("mv "+repoDir+"/resources/config.sh ./"+USR_CFG)
+         subprocess.run(["mv", repoDir+"/resources/config.sh", "./"+USR_CFG])
          
          progressUpdate(91)
          #if USR_CREATE_XML == "True":
@@ -3777,7 +3782,9 @@ def autopilot():
             os.chdir(repoDir)
             cpydLog("ok",("Handing off to XMLC and waiting for result"))
             #print(repoDir+"/scripts/extras/xml-convert.py --no-import --quiet --mark-ap --convert "+nrsTargetConfig+" --nrs-dir "+nrsTargetDir)
-            os.system(repoDir+"/scripts/extras/xml-convert.py --no-import --quiet --mark-ap --convert "+nrsTargetConfig+" --nrs-dir "+nrsTargetDir)
+            os.system(shlex.quote(repoDir+"/scripts/extras/xml-convert.py")
+                      +" --no-import --quiet --mark-ap --convert "+shlex.quote(nrsTargetConfig)
+                      +" --nrs-dir "+shlex.quote(nrsTargetDir))
             cpydLog("info",("Got exit signal from XMLC, checking integrity"))
             os.chdir(nrsDir)
             progressUpdate(94)
@@ -3814,7 +3821,7 @@ def autopilot():
          progressUpdate(50)
          time.sleep(2)
          cpydLog("info",("Setting execute permissions"))
-         os.system("chmod +x ./"+USR_CFG)
+         subprocess.run(["chmod", "+x", "./"+USR_CFG])
          progressUpdate(63)
          cpydLog("info",("Setting readwrite permissions"))
          os.system("chmod +rw ./BaseSystem.img > /dev/null 2>&1")
@@ -3967,7 +3974,7 @@ def autopilot():
             cpydLog("fatal",("bye"))
             cpydLog("fatal","───────────────── END OF LOGFILE ─────────────────")
             
-            os.system(repoDir+"/scripts/extras/xml-convert.py --import "+USR_CFG_XML)
+            os.system(shlex.quote(repoDir+"/scripts/extras/xml-convert.py")+" --import "+shlex.quote(USR_CFG_XML))
          
          elif stageSelect == "2":
             cpydLog("info",("Handing off to QEMU; booting "+USR_CFG))
@@ -3988,14 +3995,14 @@ def autopilot():
                print("   Have a nice night - "+color.CYAN+"and remember to sleep!"+color.END+" :]\n\n\n")
             time.sleep(3)
             clear()
-            os.system("./"+USR_CFG)
+            os.system(shlex.quote("./"+USR_CFG))
 
          elif stageSelect == "m" or stageSelect == "M":
             cpydLog("info",("Returning to main menu"))
             cpydLog("fatal",("bye"))
             cpydLog("fatal","───────────────── END OF LOGFILE ─────────────────")
             os.chdir(repoDir)
-            os.system(repoDir+"/main.py")
+            os.system(shlex.quote(repoDir+"/main.py"))
 
          elif stageSelect == "q" or stageSelect == "Q":
             cpydLog("fatal",("User quit"))
@@ -4042,7 +4049,7 @@ def autopilot():
                print("   Have a nice night - "+color.CYAN+"and remember to sleep!"+color.END+" :]\n\n\n")
             time.sleep(3)
             clear()
-            os.system("./"+USR_CFG)
+            os.system(shlex.quote("./"+USR_CFG))
            
          
          elif stageSelect == "2":
@@ -4064,7 +4071,7 @@ def autopilot():
                print("   Have a nice night - "+color.CYAN+"and remember to sleep!"+color.END+" :]\n\n\n")
             time.sleep(3)
             clear()
-            os.system("xdg-open ./"+USR_CFG)
+            os.system("xdg-open "+shlex.quote("./"+USR_CFG))
             
 
          elif stageSelect == "m" or stageSelect == "M":
@@ -4072,7 +4079,7 @@ def autopilot():
             cpydLog("fatal",("bye"))
             cpydLog("fatal","───────────────── END OF LOGFILE ─────────────────")
             os.chdir(repoDir)
-            os.system(repoDir+"/main.py")
+            os.system(shlex.quote(repoDir+"/main.py"))
 
          elif stageSelect == "q" or stageSelect == "Q":
             cpydLog("fatal",("User quit"))
