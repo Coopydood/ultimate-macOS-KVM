@@ -24,6 +24,7 @@ import sys
 import shutil
 sys.path.append('./resources/python')
 from cpydColours import color
+from libvirt_daemon import libvirt_daemon_status
 import distro
 import cpuinfo
 import psutil
@@ -291,11 +292,10 @@ if "Kernel driver in use: vfio-pci" in checkStream:
 else:
     vfcStubbing = 0
 
-output_stream = os.popen("systemctl status libvirtd")
-checkStream = output_stream.read()
-if "active (running)" in checkStream:
+libvirtStatus = libvirt_daemon_status()
+if libvirtStatus == "active":
     vfcLibvirtd = 2
-elif "enabled" in checkStream:
+elif libvirtStatus == "enabled":
     vfcLibvirtd = 1
 else:
     vfcLibvirtd = 0
@@ -608,11 +608,11 @@ if vfcIommu == 0:
 time.sleep(0.1)
 progressUpdate(57)
 if vfcLibvirtd == 1:
-    cpydProfile(("Libvirtd   : "+"Enabled"))
+    cpydProfile(("Libvirt daemon : "+"Enabled"))
 if vfcLibvirtd == 2:
-    cpydProfile(("Libvirtd   : "+"Enabled and running"))
+    cpydProfile(("Libvirt daemon : "+"Running or socket-activated"))
 if vfcLibvirtd == 0:
-    cpydProfile(("Libvirtd   : "+"Disabled"),True)
+    cpydProfile(("Libvirt daemon : "+"Disabled"),True)
     warnings.append("The libvirt daemon does not appear to be enabled\n")
 cpydProfile(" ")
 
